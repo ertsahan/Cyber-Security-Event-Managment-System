@@ -213,10 +213,10 @@ pytest app/modules/module_1/tests/test_module_1.py
 
 | Üye | Modül | GitHub |
 |-----|-------|--------|
-| Ad Soyad | Modül 1 · Varlık Yönetimi | [@kullanici1](https://github.com/kullanici1) |
-| Ad Soyad | Modül 2 · Zafiyet Yönetimi | [@kullanici2](https://github.com/kullanici2) |
-| Ad Soyad | Modül 3 · Olay Yönetimi | [@kullanici3](https://github.com/kullanici3) |
-| Ad Soyad | Modül 4 · Müdahale Yönetimi | [@kullanici4](https://github.com/kullanici4) |
+| Ad Soyad | Modül 1 · Varlık Yönetimi | [@cumaturk1038](https://github.com/cumaturk1038) |
+| Ad Soyad | Modül 2 · Zafiyet Yönetimi | [@akifbasan19](https://github.com/akifbasan19) |
+| Ad Soyad | Modül 3 · Olay Yönetimi | [@ertsahan](https://github.com/ertsahan) |
+| Ad Soyad | Modül 4 · Müdahale Yönetimi | [@ertsahan](https://github.com/ertsahan) |
 
 ---
 
