@@ -39,7 +39,7 @@ Bu proje, bir kurumun bilişim varlıklarını, bu varlıklardaki zafiyetleri, y
 |:-:|-------|------------|--------|
 | 1 | 🖥️ **Varlık Yönetimi** (`asset`) | Sunucu, bilgisayar ve ağ cihazı envanteri, kritiklik ve izolasyon | `app/modules/module_1` |
 | 2 | 🐞 **Zafiyet Yönetimi** (`vulnerability`) | Zafiyetler, önem dereceleri ve giderilme süreci | `app/modules/module_2` |
-| 3 | 🚨 **Olay Yönetimi** (`incident`) | Güvenlik olaylarının kaydı, önceliği ve yaşam döngüsü | `app/modules/module_3` |
+| 3 | 🚨 **Olay Yönetimi** (`incident`) | Gdüvenlik olaylarının kayı, önceliği ve yaşam döngüsü | `app/modules/module_3` |
 | 4 | 🛠️ **Müdahale Yönetimi** (`response`) | Müdahale görevleri, sorumlular ve sonuçlar | `app/modules/module_4` |
 
 ### Sınıf Hiyerarşileri
