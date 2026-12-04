@@ -1,6 +1,8 @@
 from base import IncidentBase
 from .enums.ThreatLevelStatus import ThreatLevelStatus
+from typing import final
 
+@final
 class PhishingIncident (IncidentBase):
     def __init__(self,incident_id, asset_id, description,sender_email,email_subject,suspicious_link,has_suspicious_link:bool):
         super().__init__(incident_id, asset_id, description )
