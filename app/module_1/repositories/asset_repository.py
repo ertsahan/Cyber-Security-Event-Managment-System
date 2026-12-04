@@ -22,6 +22,14 @@ class AssetRepository:
         #id üzerinden varlık bulur
         return self._assets.get(asset_id)
 
+    def update(self,asset):
+        #mevcut varlğı günceller
+        if asset.asset_id not in self._assets:
+            raise KeyError("güncellenecek varlık bulunamadı")
+
+        self._assets[asset.asset_id] = asset
+        return asset
+    
     def get_all(self):
         #tüm varlıkları listeler
         return list(self._assets.values())
@@ -43,7 +51,7 @@ class AssetRepository:
 
         return [
             asset for asset in self._assets.values()
-            if self.status == status
+            if asset.status == status
         ]
 
     def count(self):
