@@ -1,0 +1,1 @@
+from app.module_2.base.VulnerabilityBase import VulnerabilityBase

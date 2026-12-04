@@ -1,0 +1,5 @@
+{
+    "python.analysis.extraPaths": [
+        "./app/module_2/exceptions"
+    ]
+}
