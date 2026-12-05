@@ -1,1 +1,2 @@
 from .enums.VulnerabilityStatus import VulnerabilityStatus
+from .SoftwareVulnerability import SoftwareVulnerability
