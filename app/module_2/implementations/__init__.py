@@ -1,2 +1,4 @@
 from .enums.VulnerabilityStatus import VulnerabilityStatus
+from .enums.VulnerabilityType import VulnerabilityType
 from .SoftwareVulnerability import SoftwareVulnerability
+from .WeakPasswordVulnerability import WeakPasswordVulnerability

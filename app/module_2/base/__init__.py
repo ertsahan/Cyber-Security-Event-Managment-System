@@ -1,1 +1,3 @@
-from app.module_2.base.VulnerabilityBase import VulnerabilityBase
+from app.module_2.base.concretes.VulnerabilityBase import VulnerabilityBase
+from .concretes.VulnerabilityFactory import VulnerabilityFactory
+from .concretes.VulnerabilityRepositoryBase import VulnerabilityRepositoryBase
