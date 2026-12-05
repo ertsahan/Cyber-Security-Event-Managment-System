@@ -284,8 +284,207 @@ class TestAsset(unittest.TestCase):
         self.assertEqual(sonuc.ip_address,"192.168.1.41")
         self.assertEqual(sonuc.criticality,"high")
         self.assertEqual(sonuc.operating_system,"windows")
-        
 
+    def test_list_critical_assets(self):
+        #yüksek kritiklik seviyesindeki varlıkları listeleme testi,list_critical_assets metodu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server1=ServerAsset(
+            asset_id=50,
+            name="kritik sunucu",
+            ip_address="192.168.1.50",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=51,
+            name="normal sunucu",
+            ip_address="192.168.1.51",
+            owner_unit="IT",
+            criticality="low",
+            operating_system="windows"
+        )
+
+        service.add_asset(server1)
+        service.add_asset(server2)
+
+        sonuc=service.list_critical_assets()
+
+        self.assertEqual(len(sonuc),1)
+        self.assertEqual(sonuc[0].asset_id,50)
+
+    def test_list_assets_by_unit(self):
+        #belirli birime ait varlıkları listeleme testi , list_assets_by_unit metodu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server1=ServerAsset(
+            asset_id=60,
+            name="IT sunucusu",
+            ip_address="192.168.1.60",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=61,
+            name="muhasebe sunucusu",
+            ip_address="192.168.1.61",
+            owner_unit="muhasebe",
+            criticality="medium",
+            operating_system="windows"
+        )
+
+        service.add_asset(server1)
+        service.add_asset(server2)
+
+        sonuc=service.list_assets_by_unit("IT")
+
+        self.assertEqual(len(sonuc),1)
+        self.assertEqual(sonuc[0].asset_id,60)
+
+    def test_count_isolated_assets_by_unit(self):
+        #count_isolated_assets_by_unit metodu testi, bir birime ait izole edilmiş varlıkların sayısını hesapşar
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server1=ServerAsset(
+            asset_id=70,
+            name="sunucu 1",
+            ip_address="192.168.1.70",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=71,
+            name="sunucu 2",
+            ip_address="192.168.1.71",
+            owner_unit="IT",
+            criticality="medium",
+            operating_system="windows"
+        )
+
+        server3=ServerAsset(
+            asset_id=72,
+            name="sunucu 3",
+            ip_address="192.168.1.72",
+            owner_unit="muhasebe",
+            criticality="low",
+            operating_system="linux"
+        )
+        service.add_asset(server1)
+        service.add_asset(server2)
+        service.add_asset(server3)
+
+        service.isolate_asset(70)
+        service.isolate_asset(71)
+        service.isolate_asset(72)
+
+        sonuc=service.count_isolated_assets_by_unit("IT")
+
+        self.assertEqual(sonuc,2)
+
+    def test_calcute_asset_risk(self):
+        #calcute_asset_risk metodu testi , varlığın risk puanını hesaplar
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=80,
+            name="risk testi sunucusu",
+            ip_address="192.168.1.80",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        service.add_asset(server)
+
+        sonuc=service.calcute_asset_risk(80)
+        self.assertEqual(sonuc,90)
+
+    def test_calcute_isolate_asset_risk(self):
+        #izole edilmiş bir varlığın risk puanı hesaplaması ,calcute_asset_risk metodu
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=81,
+            name="izole sunucu",
+            ip_address="192.168.1.81",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        service.add_asset(server)
+        service.isolate_asset(81)
+
+        sonuc=service.calcute_asset_risk(81)
+        self.assertEqual(sonuc,70)
+
+    def test_calcute_retired_asset_risk(self):
+        #kullanımdan kaldırılmış bir varlığın risk hesaplaması ,calcute_asset_risk metodu
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=82,
+            name="kullanımdan kaldırılmış sunucu",
+            ip_address="192.168.1.82",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        service.add_asset(server)
+        server.update_status("retired")
+
+        sonuc=service.calcute_asset_risk(82)
+
+        self.assertEqual(sonuc,0)
+        
+    def test_restore_active_asset(self):
+        #active olan bir varlığı tekrar active yapma hatası testi, restore_asset metodu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=83,
+            name="aktif snucu",
+            ip_address="192.168.1.83",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        ) 
+        service.add_asset(server)
+        with self.assertRaises(ValueError):
+            service.restore_asset(83)
+
+    def test_restore_isolated_asset(self):
+        #izole edilmiş bir varlığı active yapma tesit ,restore_asset metodu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=84,
+            name="izole sunucu",
+            ip_address="192.168.1.84",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        service.add_asset(server)
+        service.isolate_asset(84)
+
+        sonuc=service.restore_asset(84)
+        self.assertEqual(sonuc.status,"active")
+        
 
     if __name__ =="main":
         unittest.main()
