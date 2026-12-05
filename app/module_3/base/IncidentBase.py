@@ -38,9 +38,9 @@ class IncidentBase(ABC) :
         return self._priority
 
     @priority.setter
-    def priority(self, deger):
-        if deger == "Düşük" or deger == "Orta" or deger == "Yüksek" or deger == "Kritik" or deger == None:
-            self._priority = deger
+    def priority(self, value):
+        if value == "Düşük" or value == "Orta" or value == "Yüksek" or value == "Kritik" or value == None:
+            self._priority = value
         else:
             raise ValueError("Yanlış öncelik değeri!")
     @property
