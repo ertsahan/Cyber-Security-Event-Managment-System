@@ -1,8 +1,11 @@
 from implementations.MalwareIncident import MalwareIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from implementations.PhishingIncident import PhishingIncident
-from app.module_3.implementations.enums.UnauthorizedAccessIncident  import UnauthorizedAccessIncident
-import datetime
+from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
+from services.IncidentService import IncidentService
+from repositories.IncidentRepository import IncidentRepository
+from services.IncidentService import IncidentService
+from datetime import datetime
 
 malware = MalwareIncident(incident_id=1,
     asset_id=101,
@@ -31,6 +34,7 @@ unauthorized = UnauthorizedAccessIncident (
     is_authorized=False,
     access_time=datetime.now()
 )
+
 print("Phishing Olayı:")
 print(phishing.get_details())
 
@@ -45,3 +49,58 @@ malware.threat_level = ThreatLevelStatus.HIGH
 
 print(malware.calculate_priority())
 print(malware.priority)
+
+print(unauthorized.ip_address)
+
+print(unauthorized.get_details())
+print("Öncelik:", unauthorized.calculate_priority())
+
+repository = IncidentRepository()
+service = IncidentService(repository)
+
+service.add_incident(malware)
+service.add_incident(phishing)
+service.add_incident(unauthorized)
+
+print(len(service.incidents))
+
+print("Malware önceliği:", service.calculate_priority(malware))
+print("Phishing önceliği:", service.calculate_priority(phishing))
+print("Unauthorized önceliği:", service.calculate_priority(unauthorized))
+
+print(service.update_status(malware, "investigating"))
+print(malware.status)
+
+try:
+    service.update_status(malware, "closed")
+    print("Olay kapatıldı:", malware.status)
+
+    service.update_status(malware, "investigating")
+
+except ValueError as hata:
+    print("Hata yakalandı:", hata)
+
+
+print("Açık olaylar:")
+
+for incident in service.get_open_incidents():
+    print(incident.get_details())
+
+print(service.get_incident_statistics())
+
+
+phishing = PhishingIncident(
+    incident_id=1,
+    asset_id=101,
+    description="Şüpheli e-posta tespit edildi",
+    sender_email="test@example.com",
+    email_subject="Hesabınızı doğrulayın",
+    suspicious_link="http://example.com",
+    has_suspicious_link=True
+)
+service.add_incident(phishing)
+print("Olay sayısı:", len(service.incidents))
+print("Olay istatistikleri:", service.get_incident_statistics())
+
+repository.save_to_json("incidents.json")
+print("Olaylar JSON dosyasına kaydedildi.")
