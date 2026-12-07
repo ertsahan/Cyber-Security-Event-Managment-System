@@ -5,6 +5,9 @@ from implementations.UnauthorizedAccessIncident import UnauthorizedAccessInciden
 from services.IncidentService import IncidentService
 from repositories.IncidentRepository import IncidentRepository
 from services.IncidentService import IncidentService
+from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
+from exceptions.IncidentNotFoundError import IncidentNotFoundError
+from exceptions.InvalidIncidentError import InvalidIncidentError
 from datetime import datetime
 
 malware = MalwareIncident(incident_id=1,
@@ -77,7 +80,7 @@ try:
 
     service.update_status(malware, "investigating")
 
-except ValueError as hata:
+except IncidentAlreadyClosedError as hata:
     print("Hata yakalandı:", hata)
 
 
@@ -104,3 +107,26 @@ print("Olay istatistikleri:", service.get_incident_statistics())
 
 repository.save_to_json("incidents.json")
 print("Olaylar JSON dosyasına kaydedildi.")
+
+repository.load_from_json("incidents.json")
+
+print("JSON'dan yüklenen olaylar:")
+for olay in repository.get_all_incidents():
+    print(olay.to_dict())
+
+print("Yüklenen olay sayısı:", len(repository.get_all_incidents()))
+
+print("Yüklenen olay istatistikleri:")
+print(service.get_incident_statistics())
+try:
+    print(repository.delete_incident(999))
+
+except IncidentNotFoundError as hata:
+    print("Hata yakalandı:", hata)
+
+try :
+    print(service.add_incident("cuma"))
+
+except InvalidIncidentError as hata :
+    print("hata yakalandı:",  hata)
+    

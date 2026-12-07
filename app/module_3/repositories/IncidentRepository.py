@@ -2,6 +2,8 @@ from implementations.PhishingIncident import PhishingIncident
 from implementations.MalwareIncident import MalwareIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
+from exceptions.IncidentNotFoundError import IncidentNotFoundError
+
 from datetime import datetime
 import json
 
@@ -24,17 +26,14 @@ class IncidentRepository():
         for incident in self.incidents :
             if incident.incident_id == incident_id :
                 return incident
-        else :
-            return None
+        raise IncidentNotFoundError("Aranan olay sistemde bulunamadı!")
         
     """olay silme fonksiyonu"""
     def delete_incident(self,incident_id):
         olay = self.get_incident_by_id(incident_id)
-        if olay not in self.incidents :
-            return False
-        else:
-            self.incidents.remove(olay)
-            return True 
+        self.incidents.remove(olay)
+        return True
+         
          
     """verileri jsona yazıyoruz"""  
     def save_to_json(self,dosya_adi):

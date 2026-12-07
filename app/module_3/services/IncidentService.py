@@ -1,7 +1,7 @@
 from base.IncidentBase import IncidentBase
 from datetime import datetime
-
-
+from exceptions.InvalidIncidentError import InvalidIncidentError
+from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
 class IncidentService:
 
     def __init__(self,repository):
@@ -11,7 +11,7 @@ class IncidentService:
     """olay ekleme fonksiyonu"""
     def add_incident(self,incident):
         if not isinstance(incident, IncidentBase):
-            raise TypeError("Geçersiz tür")
+            raise InvalidIncidentError("Geçersiz tür")
         self.incidents.append(incident)
 
     """öncelik hesaplama fonksiyonu"""
@@ -25,7 +25,7 @@ class IncidentService:
         if incident not in self.incidents:
             raise ValueError ("Sistemde olaya rastlanmadı")
         if incident.status =="closed":
-            raise ValueError("olay kapatılmış")
+            raise IncidentAlreadyClosedError("olay kapatılmış")
         incident.status=new_status
 
         if new_status == "closed":
@@ -52,6 +52,7 @@ class IncidentService:
             elif incident_type in statistics:
                 statistics[incident_type] += 1
         return statistics
+    
     """olayların ne kadar sürede kapatıldığını göreilmek için fonksiyon"""
     def calculate_average_closure_time(self):
         toplam_saniye = 0
