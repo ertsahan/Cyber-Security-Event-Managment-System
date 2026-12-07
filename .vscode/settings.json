@@ -1,5 +1,6 @@
 {
     "python.analysis.extraPaths": [
         "./app/module_2/exceptions"
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }

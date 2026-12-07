@@ -1,7 +1,7 @@
 from implementations.MalwareIncident import MalwareIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from implementations.PhishingIncident import PhishingIncident
-from app.module_3.implementations.enums.UnauthorizedAccessIncident  import UnauthorizedAccessIncident
+from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
 import datetime
 
 malware = MalwareIncident(incident_id=1,

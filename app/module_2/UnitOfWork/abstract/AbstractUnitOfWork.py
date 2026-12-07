@@ -8,7 +8,7 @@ class AbstractUnitOfWork(ABC):
 
     @property
     @abstractmethod
-    def vulnerabilities(self) -> AbstractVulnerabilityRepositoryBase:
+    def repository(self) -> AbstractVulnerabilityRepositoryBase:
         member_name = inspect.currentframe().f_code.co_name
         raise NotImplementedError(f"{member_name} property'si override edilmek zorundadır!")
 

@@ -14,7 +14,7 @@ class UnitOfWork(AbstractUnitOfWork):
         self._snapshot: List[VulnerabilityBase] = []
 
     @property
-    def vulnerabilities(self) -> AbstractVulnerabilityRepositoryBase:
+    def repository(self) -> AbstractVulnerabilityRepositoryBase:
         return self._repository
 
     async def save_changes_async(self, cancellation_token = None):
