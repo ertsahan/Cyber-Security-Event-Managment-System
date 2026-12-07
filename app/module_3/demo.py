@@ -2,7 +2,17 @@ from implementations.MalwareIncident import MalwareIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from implementations.PhishingIncident import PhishingIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
+<<<<<<< HEAD
 import datetime
+=======
+from services.IncidentService import IncidentService
+from repositories.IncidentRepository import IncidentRepository
+from services.IncidentService import IncidentService
+from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
+from exceptions.IncidentNotFoundError import IncidentNotFoundError
+from exceptions.InvalidIncidentError import InvalidIncidentError
+from datetime import datetime
+>>>>>>> f5aabc964e46a81d08d04bfb06015f37a501a358
 
 malware = MalwareIncident(incident_id=1,
     asset_id=101,
@@ -31,6 +41,7 @@ unauthorized = UnauthorizedAccessIncident (
     is_authorized=False,
     access_time=datetime.now()
 )
+
 print("Phishing Olayı:")
 print(phishing.get_details())
 
@@ -45,3 +56,81 @@ malware.threat_level = ThreatLevelStatus.HIGH
 
 print(malware.calculate_priority())
 print(malware.priority)
+
+print(unauthorized.ip_address)
+
+print(unauthorized.get_details())
+print("Öncelik:", unauthorized.calculate_priority())
+
+repository = IncidentRepository()
+service = IncidentService(repository)
+
+service.add_incident(malware)
+service.add_incident(phishing)
+service.add_incident(unauthorized)
+
+print(len(service.incidents))
+
+print("Malware önceliği:", service.calculate_priority(malware))
+print("Phishing önceliği:", service.calculate_priority(phishing))
+print("Unauthorized önceliği:", service.calculate_priority(unauthorized))
+
+print(service.update_status(malware, "investigating"))
+print(malware.status)
+
+try:
+    service.update_status(malware, "closed")
+    print("Olay kapatıldı:", malware.status)
+
+    service.update_status(malware, "investigating")
+
+except IncidentAlreadyClosedError as hata:
+    print("Hata yakalandı:", hata)
+
+
+print("Açık olaylar:")
+
+for incident in service.get_open_incidents():
+    print(incident.get_details())
+
+print(service.get_incident_statistics())
+
+
+phishing = PhishingIncident(
+    incident_id=1,
+    asset_id=101,
+    description="Şüpheli e-posta tespit edildi",
+    sender_email="test@example.com",
+    email_subject="Hesabınızı doğrulayın",
+    suspicious_link="http://example.com",
+    has_suspicious_link=True
+)
+service.add_incident(phishing)
+print("Olay sayısı:", len(service.incidents))
+print("Olay istatistikleri:", service.get_incident_statistics())
+
+repository.save_to_json("incidents.json")
+print("Olaylar JSON dosyasına kaydedildi.")
+
+repository.load_from_json("incidents.json")
+
+print("JSON'dan yüklenen olaylar:")
+for olay in repository.get_all_incidents():
+    print(olay.to_dict())
+
+print("Yüklenen olay sayısı:", len(repository.get_all_incidents()))
+
+print("Yüklenen olay istatistikleri:")
+print(service.get_incident_statistics())
+try:
+    print(repository.delete_incident(999))
+
+except IncidentNotFoundError as hata:
+    print("Hata yakalandı:", hata)
+
+try :
+    print(service.add_incident("cuma"))
+
+except InvalidIncidentError as hata :
+    print("hata yakalandı:",  hata)
+    

@@ -2,6 +2,8 @@ import unittest
 from app.module_1.implementations.server_asset import ServerAsset
 from app.module_1.repositories.asset_repository import AssetRepository
 from app.module_1.services.asset_service import AssetService
+from app.module_1.implementations.workstation_asset import WorkstationAsset
+from app.module_1.implementations.network_device_asset import NetworkDeviceAsset
 
 class TestAsset(unittest.TestCase):
     def test_creation(self):
@@ -484,10 +486,245 @@ class TestAsset(unittest.TestCase):
 
         sonuc=service.restore_asset(84)
         self.assertEqual(sonuc.status,"active")
-        
 
-    if __name__ =="main":
-        unittest.main()
+    def test_remove_asset(self):
+        #remove_asset metodu testi ,varlık silme testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=85,
+            name="silinecek sunucu",
+            ip_address="192.168.1.85",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        ) 
+        service.add_asset(server)
+
+        sonuc=service.remove_asset(85)
+
+        self.assertEqual(sonuc.asset_id,85)
+        with self.assertRaises(ValueError):
+            service.get_asset(85)
+
+    def test_remove_asset_olmayan_varlık(self):
+        #olmayan bir varlık silerken silinmeye çalışıldığında hata oluşuyo mu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        with self.assertRaises(KeyError):
+            service.remove_asset(999)
+
+    def test_update_asset_olmayan_varlık(self):
+        #olmayan varlığı güncellemeye çalışma testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=999,name="olmayan sunucu",
+            ip_address="192.168.1.99",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        with self.assertRaises(ValueError):
+            service.update_asset(server)
+
+    def test_restore_asset_retired(self):
+        #retired olan bir varlığı geri yükleme
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=100,
+            name="eski sunucu",
+            ip_address="192.168.1.100",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        service.add_asset(server)
+        server.update_status("retired")
+        with self.assertRaises(ValueError):
+            service.restore_asset(100)
+
+    def test_isolate_asset_izole_olan_varlık(self):
+        #zaten izole olan bir varlığı izole yapmaya çalışmak
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=101,
+            name="test sunucusu",
+            ip_address="192.168.1.101",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        service.add_asset(server)
+        service.isolate_asset(101)
+
+        sonuc=service.isolate_asset(101)
+        self.assertEqual(sonuc.status,"isolated")
+
+    def test_isolate_asset_retired_varlık(self):
+        #retired bir varlığı izole etme testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=102,
+            name="retired sunucu",
+            ip_address="192.168.1.102",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )    
+        service.add_asset(server)
+        server.update_status("retired")
+        with self.assertRaises(ValueError):
+            service.isolate_asset(102)
+
+    def test_list_assets_fazla_varlık(self):
+        #list_assets metodu birden fazla varlığı doğru şekilde döndürüyo mu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server1=ServerAsset(
+            asset_id=103,
+            name="sunucu 1",
+            ip_address="192.168.1.103",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=104,
+            name="sunucu 2",
+            ip_address="192.168.1.104",
+            owner_unit="IT",
+            criticality="medium",
+            operating_system="windows"
+        )
+        service.add_asset(server1)
+        service.add_asset(server2)
+
+        sonuc=service.list_assets()
+
+        self.assertEqual(len(sonuc),2)
+        self.assertEqual(sonuc[0].asset_id,103)
+        self.assertEqual(sonuc[1].asset_id,104)
+        self.assertEqual(sonuc[1].operating_system,"windows")
+        self.assertEqual(sonuc[0].operating_system,"linux")
+        
+    def test_list_assets_boş(self):
+        #list_assets boş liste döndürüyo mu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        sonuc=service.list_assets()
+        self.assertEqual(sonuc,[])
+        self.assertEqual(len(sonuc),0)
+
+    def test_list_assets_by_unit_boş(self):
+        #birime göre boş liste 
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server=ServerAsset(
+            asset_id=105,
+            name="test sunucusu",
+            ip_address="192.168.1.105",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )  
+        service.add_asset(server)
+
+        sonuc=service.list_assets_by_unit("muhasebe")
+
+        self.assertEqual(sonuc,[])
+        self.assertEqual(len(sonuc),0)
+
+    def test_list_critical_assets_fazla_varlık(self):
+        #list_critical_assets metodu birden fazla varlıkla doğru sonucu veriyo mu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
+
+        server1=ServerAsset(
+            asset_id=106,
+            name="kritik sunucu",
+            ip_address="192.168.1.106",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=107,
+            name="normal sunucu",
+            ip_address="192.168.1.107",
+            owner_unit="IT",
+            criticality="medium",
+            operating_system="linux"
+        )
+        service.add_asset(server1)
+        service.add_asset(server2)
+        sonuc=service.list_critical_assets()
+
+        self.assertEqual(len(sonuc),1)
+        self.assertEqual(sonuc[0].asset_id,106)
+        self.assertEqual(sonuc[0].criticality,"high")
+        self.assertEqual(sonuc[0].ip_address,"192.168.1.106")
+
+    def test_get_asset_type(self):
+        #get_asset_type methodu testi ,varlığın türü testi
+        server=ServerAsset(
+            asset_id=201,
+            name="test sunucus",
+            ip_address="192.168.1.201",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        self.assertEqual(server.get_asset_type(),"server")
+
+    def test_get_asset_type_fazla(self):
+        #get_asset_type metodu testi, bütün sınıflarda     
+        server=ServerAsset(
+            asset_id=301,
+            name="sunucu",
+            ip_address="192.168.1.1",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        workstation=WorkstationAsset(
+            asset_id=302,
+            name="bilgisayar",
+            ip_address="192.168.1.2",
+            owner_unit="IT",
+            criticality="medium",
+            username="akif"   
+        )
+        network=NetworkDeviceAsset(
+            asset_id=303,
+            name="switch",
+            ip_address="192.168.1.3",
+            owner_unit="IT",
+            criticality="low",
+            port_count=24 
+        )
+        self.assertEqual(server.get_asset_type(),"server")
+        self.assertEqual(workstation.get_asset_type(),"workstation")
+        self.assertEqual(network.get_asset_type(),"network")
+
+
+        
+if __name__ =="__main__":
+    unittest.main()
 
 
     

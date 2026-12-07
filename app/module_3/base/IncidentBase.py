@@ -18,6 +18,8 @@ class IncidentBase(ABC) :
     def calculate_priority (self):
         method_name = inspect.currentframe().f_code.co_code
         raise NotImplementedError(f"{method_name} adlı method override edilmelidir!")
+    
+    """soyut methodumuz"""
     @abstractmethod
     def get_details(self):
         pass
@@ -43,9 +45,23 @@ class IncidentBase(ABC) :
             self._priority = value
         else:
             raise ValueError("Yanlış öncelik değeri!")
+        
     @property
     def opened_at (self):
         return self._opened_at    
     @property
     def closed_at (self):
         return self._closed_at
+    """olaylerı(verileri) jsona kaydetmemize yarayacak fonksiyon"""
+    def to_dict(self):
+        veri = {
+            "incident_id": self.incident_id,
+            "asset_id": self.asset_id,
+            "description": self.description,
+            "status":self.status,
+            "priority":self.priority,
+            "opened_at":self.opened_at.isoformat(),
+            "closed_at": self.closed_at.isoformat() if self.closed_at else None,
+            "incident_type": type(self).__name__
+            }
+        return veri

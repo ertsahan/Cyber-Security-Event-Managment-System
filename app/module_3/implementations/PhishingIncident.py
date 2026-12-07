@@ -71,3 +71,11 @@ class PhishingIncident (IncidentBase):
         if "http" not in value and "https" not in value:
             raise ValueError ("Geçersiz link")
         self._suspicious_link = value
+
+    def to_dict(self):
+        veri = super().to_dict()
+        veri["sender_email"] = self.sender_email
+        veri["email_subject"] = self.email_subject
+        veri["suspicious_link"] =  self.suspicious_link
+        veri ["has_suspicious_link"] = self.has_suspicious_link
+        return veri
