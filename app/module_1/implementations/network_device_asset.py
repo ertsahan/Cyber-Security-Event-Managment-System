@@ -28,4 +28,8 @@ class NetworkDeviceAsset(AssetBase):
 
         return max(0,score)
 
+    def get_asset_type(self):
+        #ağ cihazının türünü döndürür
+        return "network"
+
     

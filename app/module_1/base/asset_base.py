@@ -60,4 +60,8 @@ class AssetBase(ABC):
         """alt sınıflar kendi risk hesaplama yöntemlerini girecek"""
         pass
 
+    @abstractmethod
+    def get_asset_type(self):
+        #varlığın türünü döndürür
+        pass
     

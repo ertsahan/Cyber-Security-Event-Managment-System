@@ -24,4 +24,7 @@ class ServerAsset(AssetBase):
             score = 0
 
         return max(0,score)
-    
+
+    def get_asset_type(self):
+        #sunucunun türünü döndürür
+        return "server"

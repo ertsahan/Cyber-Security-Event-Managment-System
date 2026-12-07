@@ -26,4 +26,9 @@ class WorkstationAsset(AssetBase):
 
         return max(0,score)
 
+    def get_asset_type(self):
+        #iş istayonunun türünü döndürür
+        return "workstation"
+    
+
     

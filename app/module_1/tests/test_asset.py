@@ -2,6 +2,8 @@ import unittest
 from app.module_1.implementations.server_asset import ServerAsset
 from app.module_1.repositories.asset_repository import AssetRepository
 from app.module_1.services.asset_service import AssetService
+from app.module_1.implementations.workstation_asset import WorkstationAsset
+from app.module_1.implementations.network_device_asset import NetworkDeviceAsset
 
 class TestAsset(unittest.TestCase):
     def test_creation(self):
@@ -646,7 +648,81 @@ class TestAsset(unittest.TestCase):
         self.assertEqual(sonuc,[])
         self.assertEqual(len(sonuc),0)
 
+    def test_list_critical_assets_fazla_varlık(self):
+        #list_critical_assets metodu birden fazla varlıkla doğru sonucu veriyo mu testi
+        repository=AssetRepository()
+        service=AssetService(repository)
 
+        server1=ServerAsset(
+            asset_id=106,
+            name="kritik sunucu",
+            ip_address="192.168.1.106",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+
+        server2=ServerAsset(
+            asset_id=107,
+            name="normal sunucu",
+            ip_address="192.168.1.107",
+            owner_unit="IT",
+            criticality="medium",
+            operating_system="linux"
+        )
+        service.add_asset(server1)
+        service.add_asset(server2)
+        sonuc=service.list_critical_assets()
+
+        self.assertEqual(len(sonuc),1)
+        self.assertEqual(sonuc[0].asset_id,106)
+        self.assertEqual(sonuc[0].criticality,"high")
+        self.assertEqual(sonuc[0].ip_address,"192.168.1.106")
+
+    def test_get_asset_type(self):
+        #get_asset_type methodu testi ,varlığın türü testi
+        server=ServerAsset(
+            asset_id=201,
+            name="test sunucus",
+            ip_address="192.168.1.201",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        self.assertEqual(server.get_asset_type(),"server")
+
+    def test_get_asset_type_fazla(self):
+        #get_asset_type metodu testi, bütün sınıflarda     
+        server=ServerAsset(
+            asset_id=301,
+            name="sunucu",
+            ip_address="192.168.1.1",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        workstation=WorkstationAsset(
+            asset_id=302,
+            name="bilgisayar",
+            ip_address="192.168.1.2",
+            owner_unit="IT",
+            criticality="medium",
+            username="akif"   
+        )
+        network=NetworkDeviceAsset(
+            asset_id=303,
+            name="switch",
+            ip_address="192.168.1.3",
+            owner_unit="IT",
+            criticality="low",
+            port_count=24 
+        )
+        self.assertEqual(server.get_asset_type(),"server")
+        self.assertEqual(workstation.get_asset_type(),"workstation")
+        self.assertEqual(network.get_asset_type(),"network")
+
+
+        
 if __name__ =="__main__":
     unittest.main()
 
