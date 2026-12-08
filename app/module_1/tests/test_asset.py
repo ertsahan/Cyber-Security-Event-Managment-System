@@ -4,6 +4,7 @@ from app.module_1.repositories.asset_repository import AssetRepository
 from app.module_1.services.asset_service import AssetService
 from app.module_1.implementations.workstation_asset import WorkstationAsset
 from app.module_1.implementations.network_device_asset import NetworkDeviceAsset
+from app.module_1.base.asset_base import AssetBase
 
 class TestAsset(unittest.TestCase):
     def test_creation(self):
@@ -721,7 +722,220 @@ class TestAsset(unittest.TestCase):
         self.assertEqual(workstation.get_asset_type(),"workstation")
         self.assertEqual(network.get_asset_type(),"network")
 
+    def test_from_dict(self):
+        #from_dict methodu testi
+        data={
+            "asset_id":401,
+            "name":"ana sunucu",
+            "ip_address":"192.168.1.10",
+            "owner_unit":"IT",
+            "criticality":"high",
+            "operating_system":"linux"
+        }
 
+        server=ServerAsset.from_dict(data)
+
+        self.assertEqual(server.asset_id,401)
+        self.assertEqual(server.name,"ana sunucu")
+        self.assertEqual(server.ip_address,"192.168.1.10")
+        self.assertEqual(server.owner_unit,"IT")
+        self.assertEqual(server.criticality,"high")
+        self.assertEqual(server.operating_system,"linux")
+        self.assertEqual(server.get_asset_type(),"server")
+
+    def test_from_dict_list(self):
+        #from_dict_list methodu testi , sözlük listesinden nesne oluşturma testi
+        data_list=[
+            {
+                "asset_id": 402,
+            "name": "Sunucu 1",
+            "ip_address": "192.168.1.20",
+            "owner_unit": "IT",
+            "criticality": "high",
+            "operating_system": "linux"
+            },
+            {
+                "asset_id": 403,
+            "name": "Sunucu 2",
+            "ip_address": "192.168.1.21",
+            "owner_unit": "IT",
+            "criticality": "medium",
+            "operating_system": "windows"
+            }
+        ]
+        servers=ServerAsset.from_dict_list(data_list)
+
+        self.assertEqual(len(servers), 2)
+        self.assertEqual(servers[0].asset_id, 402)
+        self.assertEqual(servers[1].asset_id, 403)
+        self.assertEqual(servers[0].get_asset_type(), "server")
+
+    def test_from_dict_list_hatali(self):
+        #hatalı bir liste girilirse nolur kontrolü
+        with self.assertRaises(TypeError):
+            ServerAsset.from_dict_list("geçersiz veri")
+
+    def test_validate_criticality(self):
+        #validate_criticality methodu testi
+        self.assertTrue(AssetBase.validate_criticality("low"))
+        self.assertTrue(AssetBase.validate_criticality("medium"))
+        self.assertTrue(AssetBase.validate_criticality("high"))
+
+        with self.assertRaises(ValueError):
+            AssetBase.validate_criticality("çok yüksek")
+
+    def test_criticality_setter(self):
+        #criticality.setter ı kontrol eden test
+        server=ServerAsset(
+            asset_id=501,
+            name="test sunucusu",
+            ip_address="192.168.1.50",
+            owner_unit="IT",
+            criticality="low",
+            operating_system="linux"
+        )
+
+        server.criticality="high"
+        self.assertEqual(server.criticality,"high")
+        with self.assertRaises(ValueError):
+            server.criticality="invalid"
+
+    def test_status_setter(self):
+        #status.setter ı kontrol eden test
+        server=ServerAsset(
+            asset_id=502,
+            name="Test Sunucusu",
+            ip_address="192.168.1.52",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        server.status="isolated"
+        self.assertEqual(server.status,"isolated")
+        with self.assertRaises(ValueError):
+            server.status="bozuk"
+
+    def test_ip_address_setter(self):
+        #ip_address.setter ı kontrol eden test
+        server = ServerAsset(
+            asset_id=503,
+            name="Test Sunucusu",
+            ip_address="192.168.1.53",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="linux"
+        )
+        server.ip_address="192.168.1.100"
+
+        self.assertEqual(server.ip_address,"192.168.1.100")
+        with self.assertRaises(ValueError):
+            server.ip_address="gecersiz_ip"
+
+    def test_name_setter(self):
+        #name.setter ı kontrol eden test
+        asset = ServerAsset(
+            asset_id=1,
+            name="Eski Sunucu",
+            ip_address="192.168.1.10",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="Linux"
+        )
+        asset.name="yeni sunucu"
+        self.assertEqual(asset.name,"yeni sunucu")
+        with self.assertRaises(ValueError):
+            asset.name="    "
+
+    def test_owner_unit_setter(self):
+        #owner_unit.setter ı kontrol eden test
+        asset = ServerAsset(
+            asset_id=1,
+            name="Sunucu",
+            ip_address="192.168.1.10",
+            owner_unit="IT",
+            criticality="high",
+            operating_system="Linux"
+        )
+        asset.owner_unit="yazılım"
+        self.assertEqual(asset.owner_unit,"yazılım")
+        with self.assertRaises(ValueError):
+            asset.owner_unit="   "
+
+    def test_yanlis_asset_id(self):
+        #asset_id nin doğru olup olmadığını kontrol eder
+        invalid_ids=[-5,"abc",2.5,True,0]
+
+        for id in invalid_ids:
+            with self.subTest(asset_id=id):
+                with self.assertRaises(ValueError):
+                    ServerAsset(
+                        asset_id=id,
+                        name="Sunucu",
+                        ip_address="192.168.1.10",
+                        owner_unit="IT",
+                        criticality="high",
+                        operating_system="Linux"
+                    )
+
+    def test_risk_polymorphism(self):
+        #calcute_risk_score methodu için polymorphism testi
+        assets = [
+            ServerAsset(
+                asset_id=1,
+                name="Sunucu",
+                ip_address="192.168.1.10",
+                owner_unit="IT",
+                criticality="high",
+                operating_system="Linux"
+            ),
+            WorkstationAsset(
+                asset_id=2,
+                name="Bilgisayar",
+                ip_address="192.168.1.11",
+                owner_unit="IT",
+                criticality="high",
+                username="Akif"
+            ),
+            NetworkDeviceAsset(
+                asset_id=3,
+                name="Router",
+                ip_address="192.168.1.12",
+                owner_unit="IT",
+                criticality="high",
+                port_count=24
+            )
+        ]   
+        risk_scores=[]
+        for asset in assets:
+            risk_scores.append(asset.calcute_risk_score())
+
+        self.assertEqual(risk_scores, [90,80,100])
+
+    def test_yanlis_add(self):
+        #AssetBase olmayan bir nesne ekleme testi
+        repository=AssetRepository()
+        with self.assertRaises(TypeError):
+            repository.add("sunucu")
+
+    def test_list_assets_by_invalid_unit(self):
+        repository = AssetRepository()
+        service = AssetService(repository)
+
+        with self.assertRaises(ValueError):
+            service.list_assets_by_unit("")
+
+        with self.assertRaises(ValueError):
+            service.list_assets_by_unit(None)
+    
+    def test_count_isolated_assets_by_invalid_unit(self):
+        repository = AssetRepository()
+        service = AssetService(repository)
+
+        with self.assertRaises(ValueError):
+            service.count_isolated_assets_by_unit("")
+
+        with self.assertRaises(ValueError):
+            service.count_isolated_assets_by_unit(None)
         
 if __name__ =="__main__":
     unittest.main()
