@@ -1,0 +1,16 @@
+[
+    {
+        "incident_id": 1,
+        "asset_id": 101,
+        "description": "Şüpheli e-posta tespit edildi",
+        "status": "new",
+        "priority": null,
+        "opened_at": "2026-12-08T20:26:24.727626",
+        "closed_at": null,
+        "incident_type": "PhishingIncident",
+        "sender_email": "test@example.com",
+        "email_subject": "Hesabınızı doğrulayın",
+        "suspicious_link": "https://example.com",
+        "has_suspicious_link": true
+    }
+]
