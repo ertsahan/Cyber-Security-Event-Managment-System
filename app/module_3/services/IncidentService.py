@@ -2,6 +2,7 @@ from base.IncidentBase import IncidentBase
 from datetime import datetime
 from exceptions.InvalidIncidentError import InvalidIncidentError
 from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
+"""Servi sınıfımız"""
 class IncidentService:
 
     def __init__(self,repository):
