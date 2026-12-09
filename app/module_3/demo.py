@@ -7,7 +7,7 @@ from repositories.IncidentRepository import IncidentRepository
 from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
 from exceptions.IncidentNotFoundError import IncidentNotFoundError
 from exceptions.InvalidIncidentError import InvalidIncidentError
-import datetime
+from datetime import datetime
 
 malware = MalwareIncident(incident_id=1,
     asset_id=101,
@@ -36,6 +36,7 @@ unauthorized = UnauthorizedAccessIncident (
     is_authorized=False,
     access_time=datetime.now()
 )
+unauthorized.priority = unauthorized.calculate_priority()
 
 print("Phishing Olayı:")
 print(phishing.get_details())

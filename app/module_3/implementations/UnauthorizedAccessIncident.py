@@ -1,4 +1,5 @@
 from base.IncidentBase import IncidentBase
+from implementations.enums.IncidentType import IncidentType
 import ipaddress
 
 """yetkisiz erişim olmasın diye kullanacağımız class"""
@@ -9,7 +10,7 @@ class UnauthorizedAccessIncident (IncidentBase):
         self.ip_address=ip_address
         self.attempt_count=attempt_count
         self.is_authorized = is_authorized
-        self.accesss_time =access_time
+        self.access_time =access_time
 
     @property
     def username (self):
@@ -32,3 +33,41 @@ class UnauthorizedAccessIncident (IncidentBase):
         except ValueError:
             raise ValueError("Geçersiz IPv4 adresi!")
         self._ip_address=value
+
+
+    def calculate_priority(self):
+        if self.attempt_count >= 10:
+            return "Kritik"
+        elif self.attempt_count >= 5:
+            return "Yüksek"
+        elif self.attempt_count >= 2:
+            return "Orta"
+        else:
+            return "Düşük"
+
+    def get_details(self):
+        return {
+        "incident_id": self.incident_id,
+        "username": self.username,
+        "ip_address": self.ip_address,
+        "attempt_count": self.attempt_count,
+        "is_authorized": self.is_authorized,
+        "access_time": self.access_time
+        }
+
+    def to_dict(self):
+        return {
+        "incident_id": self.incident_id,
+        "asset_id": self.asset_id,
+        "description": self.description,
+        "status": self.status,
+        "priority": self.priority,
+        "opened_at": self.opened_at.isoformat(),
+        "closed_at": self.closed_at.isoformat() if self.closed_at else None,
+        "incident_type": IncidentType.UNAUTHORIZED_ACCESS.value,
+        "username": self.username,
+        "ip_address": self.ip_address,
+        "attempt_count": self.attempt_count,
+        "is_authorized": self.is_authorized,
+        "access_time": self.access_time.isoformat()
+        }

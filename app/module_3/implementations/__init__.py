@@ -1,6 +1,4 @@
 from .MalwareIncident import MalwareIncident
 from .PhishingIncident import PhishingIncident
-from .enums.ThreatLevelStatus import ThreatLevelStatus
-from app.module_3.implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
 from .UnauthorizedAccessIncident import UnauthorizedAccessIncident
 from .enums.IncidentType import IncidentType

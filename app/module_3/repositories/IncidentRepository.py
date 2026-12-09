@@ -3,7 +3,7 @@ from implementations.MalwareIncident import MalwareIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from exceptions.IncidentNotFoundError import IncidentNotFoundError
-from ..implementations.enums.IncidentType import IncidentType
+from implementations.enums.IncidentType import IncidentType
 
 from datetime import datetime
 import json
@@ -84,7 +84,13 @@ class IncidentRepository():
                         is_authorized=veri["is_authorized"],
                         access_time=datetime.fromisoformat(veri["access_time"]),
                     )
+                # Olayın eski bilgilerini geri yüklüyoruz
+                olay.status = veri["status"]
+                olay._priority = veri["priority"]
+                olay._opened_at = datetime.fromisoformat(veri["opened_at"])
 
+                if veri["closed_at"] is not None:
+                    olay._closed_at = datetime.fromisoformat(veri["closed_at"])
                 self.incidents.append(olay)
             
             
