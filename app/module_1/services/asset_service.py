@@ -35,6 +35,9 @@ class AssetService:
 
     def list_assets_by_unit(self,owner_unit):
         #belirli birime ait varlıkları listeler
+        if not isinstance(owner_unit, str) or not owner_unit.strip():
+            raise ValueError("geçersiz birim adı")
+
         return [
             asset for asset in self._repository.get_all()
             if asset.owner_unit==owner_unit
@@ -66,6 +69,8 @@ class AssetService:
 
     def count_isolated_assets_by_unit(self,owner_unit):
         #birime ait izole varlıkların sayısını hesaplar
+        if not isinstance(owner_unit, str) or not owner_unit.strip():
+            raise ValueError("geçersiz birim adı")
         return len([
             asset for asset in self._repository.get_all()
             if asset.owner_unit == owner_unit

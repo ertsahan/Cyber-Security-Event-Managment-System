@@ -1,3 +1,7 @@
+from app.module_1.base.asset_base import AssetBase
+
+
+
 """varlık kayıtlarını yöneten repository sınıfı"""
 class AssetRepository:
     def __init__(self):
@@ -5,6 +9,8 @@ class AssetRepository:
 
     def add(self,asset):
         #yeni varlık kaydeder
+        if not isinstance(asset,AssetBase):
+            raise TypeError("eklenecek nesne bir AssetBase olamlıdır")
         if asset.asset_id in self._assets:
             raise ValueError("bu ID zaten kayıtlı")
 

@@ -12,14 +12,15 @@ class PhishingIncident (IncidentBase):
         self.suspicious_link=suspicious_link
         self.has_suspicious_link = has_suspicious_link
 
-
+    """öncelik hesaplayan methodumuz"""
     def calculate_priority(self):
         if self.has_suspicious_link:
             self.priority = ThreatLevelStatus.HIGH.labels
         else:
             self.priority = ThreatLevelStatus.LOW.labels
         return self.priority
-    
+
+    """olayın ayrıntılarını getiren method"""
     def get_details(self):
             return {"incident_id":self.incident_id ,
                     "asset_id":self.asset_id , 

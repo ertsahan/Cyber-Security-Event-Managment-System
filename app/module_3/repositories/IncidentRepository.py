@@ -3,6 +3,7 @@ from implementations.MalwareIncident import MalwareIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from exceptions.IncidentNotFoundError import IncidentNotFoundError
+from ..implementations.enums.IncidentType import IncidentType
 
 from datetime import datetime
 import json
@@ -43,46 +44,47 @@ class IncidentRepository():
         with open(dosya_adi, "w", encoding="utf-8") as dosya:
             json.dump(veriler,dosya,ensure_ascii=False, indent=4)
     
-    def load_from_json(self,dosya_adi):
-        with open(dosya_adi,"r",encoding="utf-8") as dosya :
-            veriler = json.load(dosya) 
-            self.incidents.clear()  
+    def load_from_json(self, dosya_adi: str) -> None:
+        with open(dosya_adi, "r", encoding="utf-8") as dosya:
+            veriler = json.load(dosya)
+            self.incidents.clear()
             for veri in veriler:
-                olay_türü= veri["incident_type"]
+                try:
+                    olay_turu = IncidentType(veri["incident_type"])
+                except ValueError as exc:
+                    raise ValueError(f"Bilinmeyen olay türü: {veri.get('incident_type')}") from exc
 
-                if olay_türü == "PhishingIncident":
+                if olay_turu == IncidentType.PHISHING:
                     olay = PhishingIncident(
-                            incident_id=veri["incident_id"],
-                            asset_id=veri["asset_id"],
-                            description=veri["description"],
-                            sender_email=veri["sender_email"],
-                            email_subject=veri["email_subject"],
-                            suspicious_link=veri["suspicious_link"],
-                            has_suspicious_link=veri["has_suspicious_link"])
-                    self.incidents.append(olay)
-
-                elif olay_türü == "MalwareIncident":
+                        incident_id=veri["incident_id"],
+                        asset_id=veri["asset_id"],
+                        description=veri["description"],
+                        sender_email=veri["sender_email"],
+                        email_subject=veri["email_subject"],
+                        suspicious_link=veri["suspicious_link"],
+                        has_suspicious_link=veri["has_suspicious_link"],
+                    )
+                elif olay_turu == IncidentType.MALWARE:
                     olay = MalwareIncident(
-                        incident_id = veri["incident_id"],
-                        asset_id = veri["asset_id"],
-                        description = veri ["description"],
-                        file_hash = veri["file_hash"],
-                        malware_name = veri ["malware_name"],
-                        threat_level=ThreatLevelStatus(veri["threat_level"]))
-                    self.incidents.append(olay)
+                        incident_id=veri["incident_id"],
+                        asset_id=veri["asset_id"],
+                        description=veri["description"],
+                        file_hash=veri["file_hash"],
+                        malware_name=veri["malware_name"],
+                        threat_level=ThreatLevelStatus(veri["threat_level"]),
+                    )
+                elif olay_turu == IncidentType.UNAUTHORIZED_ACCESS:
+                    olay = UnauthorizedAccessIncident(
+                        incident_id=veri["incident_id"],
+                        asset_id=veri["asset_id"],
+                        description=veri["description"],
+                        username=veri["username"],
+                        ip_address=veri["ip_address"],
+                        attempt_count=veri["attempt_count"],
+                        is_authorized=veri["is_authorized"],
+                        access_time=datetime.fromisoformat(veri["access_time"]),
+                    )
 
-                elif olay_türü == "UnauthorizedAccessIncident":
-                     olay= UnauthorizedAccessIncident(
-                        incident_id = veri ["incident_id"],
-                        asset_id=veri ["asset_id"],
-                        description=veri ["description"],
-                        username = veri ["username"],
-                        ip_address = veri ["ip_address"],
-                        attempt_count = veri ["attempt_count"],
-                        is_authorized = veri ["is_authorized"],
-                        access_time=datetime.fromisoformat(veri["access_time"]))
-                     self.incidents.append(olay)
-                else:
-                    raise ValueError("Bilinmeyen olay türü!")
+                self.incidents.append(olay)
             
             
