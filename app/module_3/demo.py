@@ -1,4 +1,4 @@
-from  implementations.MalwareIncident import MalwareIncident
+from implementations.MalwareIncident import MalwareIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from implementations.PhishingIncident import PhishingIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
@@ -93,7 +93,7 @@ print(service.get_incident_statistics())
 
 
 phishing = PhishingIncident(
-    incident_id=1,
+    incident_id=4,
     asset_id=101,
     description="Şüpheli e-posta tespit edildi",
     sender_email="test@example.com",
@@ -101,8 +101,10 @@ phishing = PhishingIncident(
     suspicious_link="http://example.com",
     has_suspicious_link=True
 )
+phishing.priority = service.calculate_priority(phishing)
 service.add_incident(phishing)
 print("Olay sayısı:", len(service.incidents))
+
 print("Olay istatistikleri:", service.get_incident_statistics())
 
 repository.save_to_json("incidents.json")
@@ -115,18 +117,17 @@ for olay in repository.get_all_incidents():
     print(olay.to_dict())
 
 print("Yüklenen olay sayısı:", len(repository.get_all_incidents()))
+print("Ortalama kapanış süresi:", service.calculate_average_closure_time(), "saniye")
 
 print("Yüklenen olay istatistikleri:")
 print(service.get_incident_statistics())
 try:
     print(repository.delete_incident(999))
-
 except IncidentNotFoundError as hata:
     print("Hata yakalandı:", hata)
 
 try :
     print(service.add_incident("cuma"))
-
 except InvalidIncidentError as hata :
     print("hata yakalandı:",  hata)
     

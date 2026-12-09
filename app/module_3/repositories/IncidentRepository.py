@@ -15,6 +15,10 @@ class IncidentRepository():
 
     """Gerçekleşen olayları saklama fonksiyonu"""
     def add_incident(self,incident):
+        for mevcut in self.incidents:
+            if mevcut.incident_id == incident.incident_id:
+                raise ValueError("Bu olay ID'si zaten kayıtlı.")
+
         self.incidents.append(incident)
 
     """kayıtlı olayları döndürür"""

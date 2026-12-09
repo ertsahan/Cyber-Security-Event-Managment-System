@@ -2,6 +2,7 @@ from base.IncidentBase import IncidentBase
 from datetime import datetime
 from exceptions.InvalidIncidentError import InvalidIncidentError
 from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
+from exceptions.IncidentNotFoundError import IncidentNotFoundError
 """Servi sınıfımız"""
 class IncidentService:
 
@@ -13,22 +14,28 @@ class IncidentService:
     def add_incident(self,incident):
         if not isinstance(incident, IncidentBase):
             raise InvalidIncidentError("Geçersiz tür")
+        
+        for mevcut in self.incidents:
+            if incident.incident_id == mevcut.incident_id:
+                raise InvalidIncidentError("Bu olay ID'si zaten kullanılıyor.")
         self.incidents.append(incident)
 
     """öncelik hesaplama fonksiyonu"""
     def calculate_priority(self, incident):
         if not isinstance(incident, IncidentBase):
-            raise TypeError("Geçersiz olay türü!")
+            raise InvalidIncidentError("Geçersiz olay türü!")
         return incident.calculate_priority()
     
     """closed olmuş bir olayın durumunun değişmemesi için fonksiyon"""
     def update_status(self, incident, new_status):
         if incident not in self.incidents:
-            raise ValueError ("Sistemde olaya rastlanmadı")
+            raise IncidentNotFoundError ("Sistemde olaya rastlanmadı")
+        gecerli_durumlar = ["new", "investigating", "contained", "closed"]
+        if new_status not in gecerli_durumlar:
+            raise InvalidIncidentError("Geçersiz olay durumu!")
         if incident.status =="closed":
             raise IncidentAlreadyClosedError("olay kapatılmış")
         incident.status=new_status
-
         if new_status == "closed":
             incident._closed_at = datetime.now()
         return incident.status
@@ -59,7 +66,7 @@ class IncidentService:
         toplam_saniye = 0
         kapanan_olay_sayısı = 0
         for incident in self.incidents:
-            if incident.status == "closed":
+            if incident.status == "closed" and incident.closed_at is not None and incident.opened_at is not None:
                 gerçekleştiği_süre = incident.closed_at - incident.opened_at
                 toplam_saniye += gerçekleştiği_süre.total_seconds()
                 kapanan_olay_sayısı += 1
