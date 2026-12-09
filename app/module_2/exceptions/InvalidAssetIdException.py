@@ -3,4 +3,4 @@ from .VulnerabilityException import VulnerabilityException
 
 @final
 class InvalidAssetIdException(VulnerabilityException):
-    pass
+    default_message = "Sistemde böyle bir product yok."

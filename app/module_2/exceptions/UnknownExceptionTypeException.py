@@ -3,4 +3,4 @@ from .VulnerabilityException import VulnerabilityException
 
 @final
 class UnknownExceptionTypeException(VulnerabilityException):
-    pass
+    default_message = "Bilinmeyen hata türü."
