@@ -34,16 +34,18 @@ class UnauthorizedAccessIncident (IncidentBase):
             raise ValueError("Geçersiz IPv4 adresi!")
         self._ip_address=value
 
-
+    """Öncelik belirler"""
     def calculate_priority(self):
         if self.attempt_count >= 10:
-            return "Kritik"
+            self.priority= "Kritik"
         elif self.attempt_count >= 5:
-            return "Yüksek"
+            self.priority= "Yüksek"
         elif self.attempt_count >= 2:
-            return "Orta"
+            self.priority= "Orta"
         else:
-            return "Düşük"
+            self.priority= "Düşük"
+        
+        return self.priority
 
     def get_details(self):
         return {

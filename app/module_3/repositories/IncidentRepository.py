@@ -4,7 +4,7 @@ from implementations.UnauthorizedAccessIncident import UnauthorizedAccessInciden
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from exceptions.IncidentNotFoundError import IncidentNotFoundError
 from implementations.enums.IncidentType import IncidentType
-
+from  base.IncidentBase import IncidentBase
 from datetime import datetime
 import json
 
@@ -18,6 +18,9 @@ class IncidentRepository():
         for mevcut in self.incidents:
             if mevcut.incident_id == incident.incident_id:
                 raise ValueError("Bu olay ID'si zaten kayıtlı.")
+
+        if not isinstance (incident,IncidentBase):
+            raise ValueError("Geçersiz olay türü")
 
         self.incidents.append(incident)
 

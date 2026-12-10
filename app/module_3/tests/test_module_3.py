@@ -323,3 +323,157 @@ class TestIncident (unittest.TestCase):
         sonuc = repository.get_all_incidents()
         self.assertEqual(len(sonuc), 1)
         self.assertIs(sonuc[0], olay)    
+
+    """Duruma göre filitreleme testi"""
+    def test_get_incidents_by_status(self):
+        repository = IncidentRepository()
+        service = IncidentService(repository)
+        olay = PhishingIncident(
+        incident_id=501,
+        asset_id=601,
+        description="Filtreleme testi",
+        sender_email="test@example.com",
+        email_subject="Test",
+        suspicious_link="https://test.com",
+        has_suspicious_link=True)
+        service.add_incident(olay)
+        service.update_status(olay, "investigating")
+        sonuc = service.get_incidents_by_status("investigating")
+        self.assertEqual(len(sonuc), 1)
+        self.assertIs(sonuc[0], olay)
+
+    """Önceliğe göre filitreleme testi"""
+    def test_get_incident_by_priority (self):
+        repository = IncidentRepository()
+        service = IncidentService (repository)
+        """Oltalama saldırısı örneği"""
+        olay = PhishingIncident (
+            incident_id=502,
+            asset_id=602,
+            description="öncelik tesi",
+            sender_email="test@example.com",
+            email_subject="Test",
+            suspicious_link="https://test.com",
+            has_suspicious_link=True)
+
+        olay.priority = olay.calculate_priority()
+        service.add_incident (olay)
+        sonuc =service.get_incident_by_priority("Yüksek")
+        self.assertEqual(len(sonuc),1)#olayın uzunluğunu doğrular
+        self.assertEqual(sonuc[0],olay)#ilk terimin olay olup olmadığını kontrol eder
+    """Olay tarihi filitreleme testi"""
+    def test_get_incident_by_date (self):
+        repository = IncidentRepository()
+        service = IncidentService(repository)
+        """yetkisiz erişim örneği"""
+        olay=UnauthorizedAccessIncident(
+           incident_id=601,
+           asset_id = 701,
+           description="Verilen tarihler arası olay filitreleme testi",
+           username="test_user",
+           ip_address="192.168.1.10",
+           attempt_count=3,
+           is_authorized=False,
+           access_time=datetime(2026,5,15,12,0,0))
+        olay._opened_at=datetime(2026,5,15,12,0,0)
+        service.add_incident(olay)
+        başlangıç=datetime(2026,1,1)
+        bitiş=datetime(2026,12,31)
+        sonuc= service.get_incident_by_date(başlangıç,bitiş)
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],olay)
+
+    """test_get_incident_by_date i test eden test"""
+    def test_invalid_date_range(self):
+        repository = IncidentRepository()
+        service= IncidentService(repository)
+        başlangıç=datetime(2026,12,31)
+        bitis=datetime(2026,1,1)
+        """yanlış tarih girerse hata verecek yer"""
+        with self.assertRaises(InvalidIncidentError):
+            service.get_incident_by_date(başlangıç,bitis)
+
+    """aynı ıd li olay eklenmememesi için test"""
+    def test_add_duplacete_incident(self):
+        repository = IncidentRepository()
+        malware1 = MalwareIncident(incident_id=1,
+        asset_id=101,
+        description="İlk zararlı yazılım",
+        file_hash="ABC123",
+        malware_name="Trojan",
+        threat_level=ThreatLevelStatus.HIGH)
+
+        malware2 =MalwareIncident(incident_id=1,
+        asset_id=102,
+        description="İkinci zararlı yazılım",
+        file_hash="XYZ456",
+        malware_name="Worm",
+        threat_level=ThreatLevelStatus.CRITICAL)
+        repository.add_incident(malware1)
+
+        with self.assertRaises(ValueError):
+            repository.add_incident(malware2)
+        self.assertEqual(len(repository.incidents),1)
+
+    """Repositorye yanlış türede veri gönderilince hata almamak için test suınıfı"""
+    def test_repository_invalid_incidnt(self):
+        repository = IncidentRepository()
+
+        with self.assertRaises(ValueError):
+            repository.add_incident("Deneme")
+
+        self.assertEqual(len(repository.incidents),0)
+
+
+    """Get_recent_incidents test fonksiyonu"""
+    def test_get_recent_incidents(self):
+        repository = IncidentRepository()
+
+        malware1 = MalwareIncident(
+        incident_id=1,
+        asset_id=101,
+        description="İlk olay",
+        file_hash="ABC123",
+        malware_name="Trojan",
+        threat_level=ThreatLevelStatus.HIGH)
+
+        malware2 = MalwareIncident(
+        incident_id=2,
+        asset_id=102,
+        description="İkinci olay",
+        file_hash="XYZ456",
+        malware_name="Worm",
+        threat_level=ThreatLevelStatus.CRITICAL)
+
+        repository.add_incident(malware1)
+        repository.add_incident(malware2)
+        service = IncidentService(repository)
+        son_olaylar = service.get_recent_incidents(1)
+        self.assertEqual(len(son_olaylar), 1)
+        self.assertEqual(son_olaylar[0].incident_id, 2)
+    """Burda olayların aynı derece de önceliği varsa daha önemlisini belikrliyoruz"""
+    def test_get_incidents_by_priorty_order(self):
+        repository = IncidentRepository()
+        olay1 = MalwareIncident(
+        incident_id=1,
+        asset_id=101,
+        description="Kritik zararlı yazılım",
+        file_hash="ABC123",
+        malware_name="Trojan",
+        threat_level=ThreatLevelStatus.CRITICAL)
+
+        olay2 = PhishingIncident(incident_id=2,
+        asset_id=102,
+        description="Şüpheli e_posta",
+        sender_email="test@example.com",
+        email_subject="Test",
+        suspicious_link="https://example.com",
+        has_suspicious_link=True)
+
+        repository.add_incident(olay1)
+        repository.add_incident(olay2)
+        service=IncidentService(repository)
+        sıralı_olaylar = service.get_incidents_by_priority_order()
+        self.assertEqual(sıralı_olaylar[0].incident_id,1)
+        self.assertEqual(sıralı_olaylar[1].incident_id,2)
+

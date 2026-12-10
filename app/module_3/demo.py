@@ -32,7 +32,7 @@ unauthorized = UnauthorizedAccessIncident (
     description="Yetkisiz erişim denemesi",
     username="test_user",
     ip_address="192.168.1.1",
-    attempt_count=5,
+    attempt_count=1,
     is_authorized=False,
     access_time=datetime.now()
 )
@@ -48,7 +48,7 @@ print("Şüpheli bağlantı:", phishing.suspicious_link)
 print(malware.calculate_priority())
 print(malware.get_details())
 
-malware.threat_level = ThreatLevelStatus.HIGH
+malware.threat_level = ThreatLevelStatus.CRITICAL
 
 print(malware.calculate_priority())
 print(malware.priority)
@@ -111,6 +111,7 @@ repository.save_to_json("incidents.json")
 print("Olaylar JSON dosyasına kaydedildi.")
 
 repository.load_from_json("incidents.json")
+print("Aynı liste mi?:", service.incidents is repository.incidents)
 
 print("JSON'dan yüklenen olaylar:")
 for olay in repository.get_all_incidents():
@@ -130,4 +131,39 @@ try :
     print(service.add_incident("cuma"))
 except InvalidIncidentError as hata :
     print("hata yakalandı:",  hata)
-    
+print("========")
+print("\nOLAY DURUMLARI")
+for incident in service.incidents:
+    print(incident.incident_id, incident.status)
+rapor = service.get_incident_report()
+print("GENEL OLAY RAPORU")
+for baslik, bilgi in rapor.items():
+    print(baslik, ":", bilgi)
+
+print("\nOLAY ÖNCELİKLERİ")
+for incident in service.incidents:
+    print(incident.incident_id, incident.priority)
+
+print("\nSON EKLENEN OLAYLAR")
+
+son_olaylar = service.get_recent_incidents(2)
+
+for olay in son_olaylar:
+    print(olay.get_details())
+
+print("========")
+
+print("\nSIRALAMA ÖNCESİ:")
+for incident in service.incidents:
+    print(incident.incident_id, incident.priority)
+
+print("\nÖNCELİĞE GÖRE SIRALANMIŞ OLAYLAR")
+
+sirali_olaylar = service.get_incidents_by_priority_order()
+
+for olay in sirali_olaylar:
+    print(
+        "ID:", olay.incident_id,
+        "| Öncelik:", olay.priority,
+        "| Tür:", type(olay).__name__
+    )

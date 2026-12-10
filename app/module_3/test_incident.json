@@ -5,7 +5,7 @@
         "description": "Şüpheli e-posta tespit edildi",
         "status": "new",
         "priority": null,
-        "opened_at": "2026-12-09T20:39:26.234527",
+        "opened_at": "2026-12-10T19:32:45.929818",
         "closed_at": null,
         "incident_type": "PhishingIncident",
         "sender_email": "test@example.com",
