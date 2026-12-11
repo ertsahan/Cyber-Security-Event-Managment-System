@@ -2,9 +2,6 @@ from implementations.MalwareIncident import MalwareIncident
 from implementations.enums.ThreatLevelStatus import ThreatLevelStatus
 from implementations.PhishingIncident import PhishingIncident
 from implementations.UnauthorizedAccessIncident import UnauthorizedAccessIncident
-<<<<<<< HEAD
-import datetime
-=======
 from services.IncidentService import IncidentService
 from repositories.IncidentRepository import IncidentRepository
 from services.IncidentService import IncidentService
@@ -12,7 +9,6 @@ from exceptions.IncidentAlreadyClosedError import IncidentAlreadyClosedError
 from exceptions.IncidentNotFoundError import IncidentNotFoundError
 from exceptions.InvalidIncidentError import InvalidIncidentError
 from datetime import datetime
->>>>>>> f5aabc964e46a81d08d04bfb06015f37a501a358
 
 malware = MalwareIncident(incident_id=1,
     asset_id=101,
