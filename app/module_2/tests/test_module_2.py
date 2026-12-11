@@ -1,13 +1,13 @@
 import sys # Sistem üzerinde işlemler yapmak için kullanılan bir kütüphanedir.
 import unittest # Unit test yapmak için kullanılan bir kütüphanedir.
 from pathlib import Path # Dosya path i çekmek için kullan bir kütüphanedir
+from unittest import IsolatedAsyncioTestCase
 
 # unit test dosyasının daha rahat çalışması için eklenmiştir. ( Yoksa hata veriyor )
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import app.module_2.demo 
 from app.module_2.UnitOfWork.concrete.UnitOfWork import UnitOfWork
 from app.module_2.base.concretes.VulnerabilityFactory import VulnerabilityFactory
 from app.module_2.base.concretes.VulnerabilityRepositoryBase import VulnerabilityRepositoryBase
@@ -21,7 +21,7 @@ from app.module_2.implementations.enums.VulnerabilityType import VulnerabilityTy
 from app.module_2.services.VulnerabilityService import VulnerabilityService
 
 
-class TestModule2(unittest.IsolatedAsyncioTestCase):
+class TestModule2(IsolatedAsyncioTestCase):
     def setUp(self):
         self.repository = VulnerabilityRepositoryBase()
         self.unit_of_work = UnitOfWork(self.repository)
