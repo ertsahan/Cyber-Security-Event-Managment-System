@@ -6,6 +6,13 @@ from ...exceptions.InvalidVulnerabilityDataException import InvalidVulnerability
 from ...exceptions.UnknownVulnerabilityTypeException import UnknownVulnerabilityTypeException
 from ...exceptions.VulnerabilityNotFoundException import VulnerabilityNotFoundException
 
+"""
+Enum Yapısı Kitabi Tanımı;
+Enum (Enumeration), bir değişkenin alabileceği sabit ve sınırlı sayıdaki değerleri anlamlı isimler altında gruplamaya yarayan veri yapısıdır.
+
+Kodu okunaksız hale getiren 1, 2, 3 gibi sayılar veya yazım hatasına açık "aktif", "pasif" gibi metinler yerine, önceden tanımlı sabit etiketler kullanmamızı sağlar.
+"""
+
 @final
 class ExceptionType(str,Enum):
     INVALID_SEVERITY_SCORE = "invalid_severity_score"

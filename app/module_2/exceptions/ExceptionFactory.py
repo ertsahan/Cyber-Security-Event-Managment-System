@@ -1,4 +1,5 @@
-from typing import final,Dict,Type
+from typing import final,Dict,Type # Buradaki Type classı type() fonksiyonunun class halidir.
+                                   # Dict de aynı şekildedir, ana amaç yazılan kodu tip güvenli bir şekilde yazmaktır.
 from ..implementations.enums.ExceptionType import ExceptionType
 from ..exceptions.VulnerabilityException import VulnerabilityException
 from ..exceptions.VulnerabilityNotFoundException import VulnerabilityNotFoundException
