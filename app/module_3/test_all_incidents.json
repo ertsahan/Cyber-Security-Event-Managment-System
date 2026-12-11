@@ -1,0 +1,44 @@
+[
+    {
+        "incident_id": 201,
+        "asset_id": 301,
+        "description": "Oltalama testi",
+        "status": "new",
+        "priority": null,
+        "opened_at": "2026-12-10T19:32:45.917849",
+        "closed_at": null,
+        "incident_type": "PhishingIncident",
+        "sender_email": "test@example.com",
+        "email_subject": "Test maili",
+        "suspicious_link": "https://test.com",
+        "has_suspicious_link": true
+    },
+    {
+        "incident_id": 202,
+        "asset_id": 302,
+        "description": "Zararlı yazılım testi",
+        "status": "new",
+        "priority": null,
+        "opened_at": "2026-12-10T19:32:45.917854",
+        "closed_at": null,
+        "incident_type": "MalwareIncident",
+        "file_hash": "abc123",
+        "malware_name": "TestMalware",
+        "threat_level": "high"
+    },
+    {
+        "incident_id": 203,
+        "asset_id": 303,
+        "description": "Yetkisiz erişim testi",
+        "status": "new",
+        "priority": null,
+        "opened_at": "2026-12-10T19:32:45.917858",
+        "closed_at": null,
+        "incident_type": "UnauthorizedAccessIncident",
+        "username": "test_user",
+        "ip_address": "192.168.1.10",
+        "attempt_count": 3,
+        "is_authorized": false,
+        "access_time": "2026-01-01T12:00:00"
+    }
+]

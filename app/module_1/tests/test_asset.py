@@ -680,18 +680,6 @@ class TestAsset(unittest.TestCase):
         self.assertEqual(sonuc[0].criticality,"high")
         self.assertEqual(sonuc[0].ip_address,"192.168.1.106")
 
-    def test_get_asset_type(self):
-        #get_asset_type methodu testi ,varlığın türü testi
-        server=ServerAsset(
-            asset_id=201,
-            name="test sunucus",
-            ip_address="192.168.1.201",
-            owner_unit="IT",
-            criticality="high",
-            operating_system="linux"
-        )
-        self.assertEqual(server.get_asset_type(),"server")
-
     def test_get_asset_type_fazla(self):
         #get_asset_type metodu testi, bütün sınıflarda     
         server=ServerAsset(
@@ -771,9 +759,15 @@ class TestAsset(unittest.TestCase):
         self.assertEqual(servers[0].get_asset_type(), "server")
 
     def test_from_dict_list_hatali(self):
-        #hatalı bir liste girilirse nolur kontrolü
+        #hatalı veri girilirse nolur kontrolü
         with self.assertRaises(TypeError):
             ServerAsset.from_dict_list("geçersiz veri")
+        
+        with self.assertRaises(TypeError):
+            ServerAsset.from_dict_list([
+                {"asset_id": 1},
+                "hatalı eleman"
+            ])
 
     def test_validate_criticality(self):
         #validate_criticality methodu testi
@@ -865,11 +859,11 @@ class TestAsset(unittest.TestCase):
         #asset_id nin doğru olup olmadığını kontrol eder
         invalid_ids=[-5,"abc",2.5,True,0]
 
-        for id in invalid_ids:
-            with self.subTest(asset_id=id):
+        for asset_id_value in invalid_ids:
+            with self.subTest(asset_id=asset_id_value):
                 with self.assertRaises(ValueError):
                     ServerAsset(
-                        asset_id=id,
+                        asset_id=asset_id_value,
                         name="Sunucu",
                         ip_address="192.168.1.10",
                         owner_unit="IT",
@@ -936,6 +930,7 @@ class TestAsset(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             service.count_isolated_assets_by_unit(None)
+
         
 if __name__ =="__main__":
     unittest.main()
